@@ -1,4 +1,4 @@
-digraph STYLE_GUIDE {
+fdigraph STYLE_GUIDE {
     // The style guide for our process DSL, written in the DSL itself
 
     // Node type examples with their shapes

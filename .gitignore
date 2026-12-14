@@ -1,5 +1,15 @@
+# Client
 node_modules
 dist
 *.tsbuildinfo
-.DS_Store
 .ts-build-cache
+.vite
+
+# Server
+venv/
+__pycache__/
+*.pyc
+
+# Shared
+.env
+.DS_Store
