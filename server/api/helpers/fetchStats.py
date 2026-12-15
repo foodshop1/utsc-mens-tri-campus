@@ -1,23 +1,16 @@
-import csv
-import os
 import re
 import sys
-from flask import Flask
 
 from bs4 import BeautifulSoup
 
-from cookie import login
+from .cookie import login
 
 API_URL = "https://www.imleagues.com/Services/AjaxRequestHandler.ashx"
 
 TEAM_ID = "zzz1541860272350691328"
 
-# CSV lives in server/data/, regardless of where the script is run from
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
-CSV_PATH = os.path.normpath(os.path.join(DATA_DIR, "player_stats.csv"))
-
-
 def fetch_player_stats_html(team_id, session):
+    #fetch team data api
     """Call the IMLeagues API with a logged-in session and return the HTML string inside 'data'."""
     params = {
         "class": "imLeagues.Web.Members.Services.BO.Team.HomeBO",
@@ -81,16 +74,8 @@ def parse_player_stats(html):
   
 
 
-
-def save_csv(players, filename):
-    with open(filename, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=players[0].keys())
-        writer.writeheader()
-        writer.writerows(players)
-
-
 if __name__ == "__main__":
-    team_id = sys.argv[1] if len(sys.argv) > 1 else TEAM_ID
+    team_id = TEAM_ID
 
     session = login()
     html = fetch_player_stats_html(team_id, session)
@@ -100,8 +85,6 @@ if __name__ == "__main__":
         print(p)
 
 
-    
-    save_csv(players, "player_stats.csv")
     print(f"\nSaved {len(players)} players to player_stats.csv")
     
     

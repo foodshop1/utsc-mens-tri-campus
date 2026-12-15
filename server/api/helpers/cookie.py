@@ -2,10 +2,11 @@ import requests
 import os
 from dotenv import load_dotenv
 
-# Load server/.env (one folder up from this file) into the environment
-load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"))
+# Load server/.env (two folders up from this file) into the environment
+load_dotenv()
 
 def login():
+  #login endpoint
   
   EMAIL = os.getenv("EMAIL")
   PASS = os.getenv("PASSWORD")
@@ -41,7 +42,6 @@ def login():
    print(f"Connection failed: {err}")
    
    
-  print(request.json()["data"]["authorization"]["accessToken"])
   result = request.json()
   
   if result.get("code") != 0:
