@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { usePlayers } from '../../data/usePlayers';
 import { fullName } from '../../data/types';
 import { PlayerPortrait } from '../PlayerCard/PlayerPortrait';
-import teamPhoto from "../../assets/team.jpg";
+import teamPhoto from '../../assets/team.jpg';
 import type { ViewId } from '../../App.types';
 
 interface HeroProps {
@@ -44,10 +44,12 @@ const PhotoLayer = styled(motion.div)`
   isolation: isolate;
 
   /* Soft fade on every side, short enough that everyone stays visible */
-  -webkit-mask-image: linear-gradient(to right, transparent, black 24%, black 92%, transparent),
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, black 24%, black 92%, transparent),
     linear-gradient(to bottom, transparent, black 18%, black 72%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, black 24%, black 92%, transparent),
+  mask-image:
+    linear-gradient(to right, transparent, black 24%, black 92%, transparent),
     linear-gradient(to bottom, transparent, black 18%, black 72%, transparent);
   mask-composite: intersect;
 
@@ -60,7 +62,7 @@ const PhotoLayer = styled(motion.div)`
 
   /* Maroon tint */
   &::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     background: #7a1a35;
@@ -70,7 +72,7 @@ const PhotoLayer = styled(motion.div)`
 
   /* Darkens the side nearest the text */
   &::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -337,18 +339,18 @@ export const Hero = ({ onNavigate }: HeroProps) => {
       <Section ref={sectionRef}>
         <BackdropLayer style={{ y: backdropY }} />
         <PhotoLayer
-        aria-hidden="true"
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 0.55, x: 0 }}
-        transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <img src={teamPhoto} alt="" />
-      </PhotoLayer>
+          aria-hidden="true"
+          initial={{ opacity: 0, x: 40 }}
+          animate={{ opacity: 0.55, x: 0 }}
+          transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <img src={teamPhoto} alt="" />
+        </PhotoLayer>
         <Content style={{ y: contentY, opacity: contentOpacity }}>
           <Eyebrow initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            Est. 2009 · North / East / South Campus
+            Est. 1966
           </Eyebrow>
-          <Title aria-label="Tri-Campus Hockey">
+          <Title aria-label="UTSC Hockey">
             {titleWords.map((word, i) => (
               <motion.span
                 key={word}
