@@ -311,6 +311,12 @@ const exploreCards: Array<{ view: ViewId; tag: string; title: string; body: stri
     title: 'Browse the squad',
     body: 'Player cards with search, or switch to a sortable stat table.',
   },
+  {
+    view: 'schedule',
+    tag: 'Schedule',
+    title: 'Catch a game',
+    body: 'Upcoming games, past results and our record.',
+  },
 ];
 
 export const Hero = ({ onNavigate }: HeroProps) => {
@@ -401,7 +407,7 @@ export const Hero = ({ onNavigate }: HeroProps) => {
       <Explore ref={exploreRef}>
         <ExploreHeading>
           <h2>See the team</h2>
-          <p>Every player and their season stats.</p>
+          <p>Our players, their stats and our games.</p>
         </ExploreHeading>
         <ExploreGrid>
           {exploreCards.map((card, index) => (
