@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import styled from "styled-components";
 import type { Player } from "../../data/types";
-import { fullName, getOverall, overallTier } from "../../data/types";
+import { fullName, getOverall, overallTier, seasonTotals } from "../../data/types";
 import { PlayerPortrait } from "./PlayerPortrait";
 
 interface PlayerCardProps {
@@ -100,9 +100,9 @@ const Sub = styled.span`
   font-family: ${({ theme }) => theme.font.mono};
 `;
 
-const StatGrid = styled.div`
+const StatGrid = styled.div<{ $columns: number }>`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(${({ $columns }) => $columns}, 1fr);
   gap: 6px 14px;
   width: 100%;
   margin-top: 4px;
@@ -130,7 +130,7 @@ const StatKey = styled.span`
   color: ${({ theme }) => theme.colors.slate};
 `;
 
-const abbreviated: Array<{ key: keyof Player["stats"]; label: string }> = [
+const abbreviated: Array<{ key: keyof NonNullable<Player["stats"]>; label: string }> = [
   { key: "speed", label: "SPD" },
   { key: "shooting", label: "SHO" },
   { key: "passing", label: "PAS" },
@@ -141,11 +141,10 @@ const abbreviated: Array<{ key: keyof Player["stats"]; label: string }> = [
 
 export const PlayerCard = ({ player, index, onSelect }: PlayerCardProps) => {
   const overall = getOverall(player);
-  const tier = overallTier(overall);
-  const visibleStats =
-    player.position === "Goalie"
-      ? abbreviated.filter((s) => ["goaltending", "speed", "passing", "defense", "physicality"].includes(s.key)).slice(0, 6)
-      : abbreviated.filter((s) => s.key !== "goaltending");
+  const tier = overall === null ? "maroon" : overallTier(overall);
+  const { stats, position } = player;
+  const ratings = abbreviated.filter((s) => (position === "Goalie" ? s.key !== "shooting" : s.key !== "goaltending"));
+  const cells = stats ? ratings.map((s) => ({ label: s.label, value: stats[s.key] })) : seasonTotals(player);
 
   return (
     <Card
@@ -155,24 +154,24 @@ export const PlayerCard = ({ player, index, onSelect }: PlayerCardProps) => {
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.3), ease: [0.16, 1, 0.3, 1] }}
-      aria-label={`View spotlight for ${fullName(player)}`}
+      aria-label={`View details for ${fullName(player)}`}
     >
       <BadgeRow>
-        <Overall $tier={tier}>{overall}</Overall>
-        <PositionTag>{player.position === "Defense" ? "DEF" : player.position === "Goalie" ? "G" : "FWD"}</PositionTag>
+        <Overall $tier={tier}>{overall ?? player.season["P TOT"]}</Overall>
+        <PositionTag>
+          {overall === null ? "PTS" : position === "Defense" ? "DEF" : position === "Goalie" ? "G" : "FWD"}
+        </PositionTag>
       </BadgeRow>
-      <NumberTag>#{player.number}</NumberTag>
+      {player.number !== undefined && <NumberTag>#{player.number}</NumberTag>}
       <PlayerPortrait player={player} size={84} />
       <div>
         <Name>{fullName(player)}</Name>
-        <Sub>
-          {player.campus} · {player.year}
-        </Sub>
+        <Sub>{[player.campus, player.year].filter(Boolean).join(" · ")}</Sub>
       </div>
-      <StatGrid>
-        {visibleStats.map((s) => (
-          <StatCell key={s.key}>
-            <StatValue>{player.stats[s.key]}</StatValue>
+      <StatGrid $columns={stats ? 3 : 4}>
+        {cells.map((s) => (
+          <StatCell key={s.label}>
+            <StatValue>{s.value}</StatValue>
             <StatKey>{s.label}</StatKey>
           </StatCell>
         ))}

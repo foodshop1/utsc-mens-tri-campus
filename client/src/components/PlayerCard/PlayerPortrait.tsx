@@ -4,14 +4,13 @@ import type { Player } from "../../data/types";
 interface PlayerPortraitProps {
   player: Player;
   size?: number;
-  flat?: boolean;
 }
 
-const Frame = styled.div<{ $size: number; $flat: boolean }>`
+const Frame = styled.div<{ $size: number }>`
   position: relative;
   width: ${({ $size }) => $size}px;
   height: ${({ $size }) => $size}px;
-  border-radius: ${({ $flat }) => ($flat ? "16px" : "50%")};
+  border-radius: 50%;
   overflow: hidden;
   background: linear-gradient(
     155deg,
@@ -56,18 +55,22 @@ const Sheen = styled.div`
   mix-blend-mode: screen;
 `;
 
-const positionMark: Record<Player["position"], string> = {
+const positionMark: Record<NonNullable<Player["position"]>, string> = {
   Forward: "FWD",
   Defense: "DEF",
   Goalie: "G",
 };
 
-export const PlayerPortrait = ({ player, size = 72, flat = false }: PlayerPortraitProps) => {
+export const PlayerPortrait = ({ player, size = 72 }: PlayerPortraitProps) => {
   return (
-    <Frame $size={size} $flat={flat} aria-hidden="true">
+    <Frame $size={size} aria-hidden="true">
       <WatermarkNumber $size={size}>{player.number}</WatermarkNumber>
       <Sheen />
-      <Initials $size={size}>{positionMark[player.position]}</Initials>
+      <Initials $size={size}>
+        {player.position
+          ? positionMark[player.position]
+          : player.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}
+      </Initials>
     </Frame>
   );
 };

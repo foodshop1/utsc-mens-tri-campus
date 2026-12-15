@@ -11,18 +11,24 @@ export interface PlayerStats {
   goaltending: number;
 }
 
-export interface Player {
+import type { SeasonStats } from "./usePlayerStats";
+
+export interface PlayerDetails {
+  number?: number;
+  position?: Position;
+  year?: ClassYear;
+  campus?: "North Campus" | "East Campus" | "South Campus";
+  hometown?: string;
+  height?: string;
+  weightLb?: number;
+  bio?: string;
+  stats?: PlayerStats;
+}
+
+export interface Player extends PlayerDetails {
   id: string;
   name: string;
-  number: number;
-  position: Position;
-  year: ClassYear;
-  campus: "North Campus" | "East Campus" | "South Campus";
-  hometown: string;
-  height: string;
-  weightLb: number;
-  bio: string;
-  stats: PlayerStats;
+  season: SeasonStats;
 }
 
 export const fullName = (p: Player): string => p.name;
@@ -33,13 +39,22 @@ const POSITION_WEIGHTS: Record<Position, Partial<Record<keyof PlayerStats, numbe
   Goalie: { goaltending: 0.62, defense: 0.18, speed: 0.1, passing: 0.1 },
 };
 
-export const getOverall = (p: Player): number => {
-  const weights = POSITION_WEIGHTS[p.position];
-  const total = Object.entries(weights).reduce((sum, [key, weight]) => {
-    return sum + p.stats[key as keyof PlayerStats] * (weight ?? 0);
+/** Null until a player has both a position and ratings in rosterDetails. */
+export const getOverall = (p: Player): number | null => {
+  const { position, stats } = p;
+  if (!position || !stats) return null;
+  const total = Object.entries(POSITION_WEIGHTS[position]).reduce((sum, [key, weight]) => {
+    return sum + stats[key as keyof PlayerStats] * (weight ?? 0);
   }, 0);
   return Math.round(total);
 };
+
+export const seasonTotals = (p: Player) => [
+  { label: "GP", value: p.season.GP },
+  { label: "G", value: p.season["G TOT"] },
+  { label: "A", value: p.season["A TOT"] },
+  { label: "PTS", value: p.season["P TOT"] },
+];
 
 export const overallTier = (overall: number): "gold" | "maroon" | "slate" => {
   if (overall >= 88) return "gold";

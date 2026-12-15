@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
+import { FaInstagram } from "react-icons/fa6";
 import styled from "styled-components";
 import type { ViewId } from "../../App.types";
+import { INSTAGRAM_URL } from "../Footer/Footer";
 
 interface ViewSwitcherProps {
   active: ViewId;
@@ -9,9 +11,8 @@ interface ViewSwitcherProps {
 
 const views: Array<{ id: ViewId; label: string }> = [
   { id: "home", label: "Home" },
-  { id: "spotlight", label: "Spotlight" },
-  { id: "builder", label: "Team Builder" },
   { id: "roster", label: "Roster Board" },
+  { id: "schedule", label: "Schedule" },
 ];
 
 const Bar = styled.nav`
@@ -49,6 +50,29 @@ const Wordmark = styled.div`
 
   span {
     color: ${({ theme }) => theme.colors.maroonBright};
+  }
+`;
+
+const Actions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+`;
+
+const InstagramLink = styled.a`
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 19px;
+  color: ${({ theme }) => theme.colors.ivory};
+  background: ${({ theme }) => theme.colors.maroonBright};
+  transition: transform 150ms ease;
+
+  &:hover {
+    transform: scale(1.08);
   }
 `;
 
@@ -96,19 +120,24 @@ export const ViewSwitcher = ({ active, onChange }: ViewSwitcherProps) => (
     <Wordmark>
       TRI-CAMPUS <span>HOCKEY</span>
     </Wordmark>
-    <Tabs role="tablist" aria-label="Site views">
-      {views.map((v) => (
-        <Tab
-          key={v.id}
-          role="tab"
-          aria-selected={active === v.id}
-          $active={active === v.id}
-          onClick={() => onChange(v.id)}
-        >
-          {active === v.id && <Pill layoutId="active-tab-pill" transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} />}
-          {v.label}
-        </Tab>
-      ))}
-    </Tabs>
+    <Actions>
+      <Tabs role="tablist" aria-label="Site views">
+        {views.map((v) => (
+          <Tab
+            key={v.id}
+            role="tab"
+            aria-selected={active === v.id}
+            $active={active === v.id}
+            onClick={() => onChange(v.id)}
+          >
+            {active === v.id && <Pill layoutId="active-tab-pill" transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} />}
+            {v.label}
+          </Tab>
+        ))}
+      </Tabs>
+      <InstagramLink href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram">
+        <FaInstagram aria-hidden="true" />
+      </InstagramLink>
+    </Actions>
   </Bar>
 );

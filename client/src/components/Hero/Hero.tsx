@@ -1,10 +1,11 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
-import styled from "styled-components";
-import { players } from "../../data/players";
-import { fullName } from "../../data/types";
-import { PlayerPortrait } from "../PlayerCard/PlayerPortrait";
-import type { ViewId } from "../../App.types";
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
+import styled from 'styled-components';
+import { usePlayers } from '../../data/usePlayers';
+import { fullName } from '../../data/types';
+import { PlayerPortrait } from '../PlayerCard/PlayerPortrait';
+import teamPhoto from "../../assets/team.jpg";
+import type { ViewId } from '../../App.types';
 
 interface HeroProps {
   onNavigate: (view: ViewId) => void;
@@ -33,14 +34,56 @@ const BackdropLayer = styled(motion.div)`
   pointer-events: none;
 `;
 
-const SlashSvg = styled.svg`
+const PhotoLayer = styled(motion.div)`
   position: absolute;
-  top: 10%;
-  right: 4%;
-  width: min(24vw, 320px);
-  height: auto;
-  opacity: 0.5;
+  right: 0;
+  top: 112px;
+  width: min(56%, 960px);
+  aspect-ratio: 3 / 2; /* same shape as the photo, so nothing is cropped */
   pointer-events: none;
+  isolation: isolate;
+
+  /* Soft fade on every side, short enough that everyone stays visible */
+  -webkit-mask-image: linear-gradient(to right, transparent, black 24%, black 92%, transparent),
+    linear-gradient(to bottom, transparent, black 18%, black 72%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, black 24%, black 92%, transparent),
+    linear-gradient(to bottom, transparent, black 18%, black 72%, transparent);
+  mask-composite: intersect;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: grayscale(1) contrast(1.1) brightness(0.8);
+  }
+
+  /* Maroon tint */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #7a1a35;
+    mix-blend-mode: soft-light;
+    z-index: 1;
+  }
+
+  /* Darkens the side nearest the text */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to right, rgba(44, 7, 18, 0.6), rgba(44, 7, 18, 0) 50%);
+  }
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+    width: 100%;
+
+    img {
+      opacity: 0.5;
+    }
+  }
 `;
 
 const Content = styled(motion.div)`
@@ -65,12 +108,12 @@ const Title = styled(motion.h1)`
   line-height: 0.96;
   color: ${({ theme }) => theme.colors.ivory};
   text-transform: uppercase;
+`;
 
-  span {
-    display: block;
-    color: transparent;
-    -webkit-text-stroke: 2px ${({ theme }) => theme.colors.maroonBright};
-  }
+const OutlineSpan = styled.span`
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 2px ${({ theme }) => theme.colors.ivory};
 `;
 
 const WordSpan = styled(motion.span)`
@@ -78,11 +121,15 @@ const WordSpan = styled(motion.span)`
 `;
 
 const Tagline = styled(motion.p)`
-  max-width: 540px;
   margin-top: 26px;
-  font-size: 17px;
-  line-height: 1.6;
-  color: ${({ theme }) => theme.colors.slate};
+  padding-left: 16px;
+  border-left: 4px solid ${({ theme }) => theme.colors.maroonBright};
+  font-family: ${({ theme }) => theme.font.display};
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.ivory};
 `;
 
 const CtaRow = styled(motion.div)`
@@ -101,29 +148,12 @@ const PrimaryCta = styled.button`
   font-size: 14px;
   letter-spacing: 0.01em;
   box-shadow: ${({ theme }) => theme.shadow.raised};
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms ease;
 
   &:hover {
     transform: translateY(-2px);
-  }
-  &:active {
-    transform: scale(0.97);
-    transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
-  }
-`;
-
-const SecondaryCta = styled.button`
-  padding: 14px 30px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
-  font-weight: 600;
-  font-size: 14px;
-  transition: border-color 180ms ease, background 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.ivory};
-    background: rgba(255, 255, 255, 0.06);
   }
   &:active {
     transform: scale(0.97);
@@ -229,7 +259,8 @@ const ExploreCard = styled(motion.button)`
   padding: 28px 24px;
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%),
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%),
     ${({ theme }) => theme.colors.maroonDeepest};
   box-shadow: ${({ theme }) => theme.shadow.card};
   transition:
@@ -271,135 +302,124 @@ const ExploreBody = styled.p`
   color: ${({ theme }) => theme.colors.slate};
 `;
 
-const titleWords = ["UTSC", "HOCKEY"];
+const titleWords = ['UTSC', 'HOCKEY'];
 
 const exploreCards: Array<{ view: ViewId; tag: string; title: string; body: string }> = [
   {
-    view: "spotlight",
-    tag: "01 · Spotlight",
-    title: "Meet every player",
-    body: "Scroll through the full roster one profile at a time — bio, stats, and the number on their back.",
-  },
-  {
-    view: "builder",
-    tag: "02 · Team Builder",
-    title: "Browse the squad",
-    body: "A FIFA-style card grid of the whole team. Filter by position, search by name, tap in for the breakdown.",
-  },
-  {
-    view: "roster",
-    tag: "03 · Roster Board",
-    title: "Read the stat sheet",
-    body: "Every stat, every player, one sortable table for anyone who wants the data-dense view.",
+    view: 'roster',
+    tag: 'Roster Board',
+    title: 'Browse the squad',
+    body: 'Player cards with search, or switch to a sortable stat table.',
   },
 ];
 
 export const Hero = ({ onNavigate }: HeroProps) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const exploreRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const backdropY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
+  const backdropY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '40%']);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
+  const { players } = usePlayers();
   const marqueeItems = [...players, ...players];
 
-  const scrollToExplore = () => exploreRef.current?.scrollIntoView({ behavior: "smooth" });
+  const scrollToExplore = () => exploreRef.current?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <>
-    <Section ref={sectionRef}>
-      <BackdropLayer style={{ y: backdropY }} />
-      <SlashSvg viewBox="0 0 400 400" fill="none">
-        <motion.path
-          d="M40 360 L220 40 M100 380 L280 60 M160 390 L340 90"
-          stroke="currentColor"
-          strokeWidth="3"
-          style={{ color: "#d9607c" }}
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-        />
-      </SlashSvg>
-
-      <Content style={{ y: contentY, opacity: contentOpacity }}>
-        <Eyebrow initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          Est. 2009 · North / East / South Campus
-        </Eyebrow>
-        <Title aria-label="Tri-Campus Hockey">
-          {titleWords.map((word, i) => (
-            <motion.span
-              key={word}
-              style={{ display: "block" }}
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {i === 1 ? <span>{word}</span> : <WordSpan>{word}</WordSpan>}
-            </motion.span>
-          ))}
-        </Title>
-        <Tagline initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.55 }}>
-          One league, three campuses, one roster. Explore every skater's full
-          profile, build a dream lineup, or dig into the stat sheet.
-        </Tagline>
-        <CtaRow initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.7 }}>
-          <PrimaryCta onClick={() => onNavigate("spotlight")}>Meet the Team</PrimaryCta>
-          <SecondaryCta onClick={() => onNavigate("builder")}>Open Team Builder</SecondaryCta>
-        </CtaRow>
-      </Content>
-
-      <MarqueeWrap>
-        <MarqueeTrack
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
-        >
-          {marqueeItems.map((p, i) => (
-            <MarqueeItem key={`${p.id}-${i}`}>
-              <PlayerPortrait player={p} size={34} />
-              <MarqueeName>
-                #{p.number} {fullName(p)}
-              </MarqueeName>
-            </MarqueeItem>
-          ))}
-        </MarqueeTrack>
-      </MarqueeWrap>
-
-      <ScrollCue
-        onClick={scrollToExplore}
-        aria-label="Scroll to explore the team"
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+      <Section ref={sectionRef}>
+        <BackdropLayer style={{ y: backdropY }} />
+        <PhotoLayer
+        aria-hidden="true"
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 0.55, x: 0 }}
+        transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
       >
-        <span>Scroll</span>
-        <svg width="14" height="20" viewBox="0 0 14 20" fill="none">
-          <path d="M7 1V19M7 19L1 13M7 19L13 13" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      </ScrollCue>
-    </Section>
-
-    <Explore ref={exploreRef}>
-      <ExploreHeading>
-        <h2>Three ways to see the team</h2>
-        <p>Pick a view — jump to one player at a time, browse the full squad as cards, or drop into the raw stat sheet.</p>
-      </ExploreHeading>
-      <ExploreGrid>
-        {exploreCards.map((card, index) => (
-          <ExploreCard
-            key={card.view}
-            onClick={() => onNavigate(card.view)}
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+        <img src={teamPhoto} alt="" />
+      </PhotoLayer>
+        <Content style={{ y: contentY, opacity: contentOpacity }}>
+          <Eyebrow initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            Est. 2009 · North / East / South Campus
+          </Eyebrow>
+          <Title aria-label="Tri-Campus Hockey">
+            {titleWords.map((word, i) => (
+              <motion.span
+                key={word}
+                style={{ display: 'block' }}
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.15 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {i === 1 ? <OutlineSpan>{word}</OutlineSpan> : <WordSpan>{word}</WordSpan>}
+              </motion.span>
+            ))}
+          </Title>
+          <Tagline
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.55 }}
           >
-            <ExploreTag>{card.tag}</ExploreTag>
-            <ExploreTitle>{card.title}</ExploreTitle>
-            <ExploreBody>{card.body}</ExploreBody>
-          </ExploreCard>
-        ))}
-      </ExploreGrid>
-    </Explore>
+            We play for Scarborough.
+          </Tagline>
+          <CtaRow
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.7 }}
+          >
+            <PrimaryCta onClick={() => onNavigate('roster')}>Open Roster Board</PrimaryCta>
+          </CtaRow>
+        </Content>
+
+        <MarqueeWrap>
+          <MarqueeTrack animate={{ x: ['0%', '-50%'] }} transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}>
+            {marqueeItems.map((p, i) => (
+              <MarqueeItem key={`${p.id}-${i}`}>
+                <PlayerPortrait player={p} size={34} />
+                <MarqueeName>
+                  {p.number !== undefined && `#${p.number} `}
+                  {fullName(p)}
+                </MarqueeName>
+              </MarqueeItem>
+            ))}
+          </MarqueeTrack>
+        </MarqueeWrap>
+
+        <ScrollCue
+          onClick={scrollToExplore}
+          aria-label="Scroll to explore the team"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <span>Scroll</span>
+          <svg width="14" height="20" viewBox="0 0 14 20" fill="none">
+            <path d="M7 1V19M7 19L1 13M7 19L13 13" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </ScrollCue>
+      </Section>
+
+      <Explore ref={exploreRef}>
+        <ExploreHeading>
+          <h2>See the team</h2>
+          <p>Every player and their season stats.</p>
+        </ExploreHeading>
+        <ExploreGrid>
+          {exploreCards.map((card, index) => (
+            <ExploreCard
+              key={card.view}
+              onClick={() => onNavigate(card.view)}
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <ExploreTag>{card.tag}</ExploreTag>
+              <ExploreTitle>{card.title}</ExploreTitle>
+              <ExploreBody>{card.body}</ExploreBody>
+            </ExploreCard>
+          ))}
+        </ExploreGrid>
+      </Explore>
     </>
   );
 };

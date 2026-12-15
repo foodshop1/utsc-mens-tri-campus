@@ -4,9 +4,9 @@ import styled, { ThemeProvider } from "styled-components";
 import type { ViewId } from "./App.types";
 import { Hero } from "./components/Hero/Hero";
 import { ViewSwitcher } from "./components/Nav/ViewSwitcher";
-import { SpotlightScroller } from "./components/PlayerSpotlight/SpotlightScroller";
-import { RosterTable } from "./components/RosterBoard/RosterTable";
-import { TeamGrid } from "./components/TeamBuilder/TeamGrid";
+import { RosterBoard } from "./components/RosterBoard/RosterBoard";
+import { Schedule } from "./components/Schedule/Schedule";
+import { Footer } from "./components/Footer/Footer";
 import { GlobalStyle } from "./theme/GlobalStyle";
 import { theme } from "./theme/theme";
 
@@ -36,11 +36,11 @@ function App() {
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
             {view === "home" && <Hero onNavigate={setView} />}
-            {view === "spotlight" && <SpotlightScroller />}
-            {view === "builder" && <TeamGrid />}
-            {view === "roster" && <RosterTable />}
+            {view === "roster" && <RosterBoard />}
+            {view === "schedule" && <Schedule />}
           </ViewWrap>
         </AnimatePresence>
+        <Footer />
       </Page>
     </ThemeProvider>
   );

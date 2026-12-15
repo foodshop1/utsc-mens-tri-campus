@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import styled from "styled-components";
-import { players } from "../../data/players";
+import { usePlayers } from "../../data/usePlayers";
 import { fullName, type Player, type Position } from "../../data/types";
 import { PlayerCard } from "../PlayerCard/PlayerCard";
 import { PlayerModal } from "./PlayerModal";
@@ -12,37 +12,9 @@ const filters: Array<{ id: Position | "All"; label: string }> = [
   { id: "Goalie", label: "Goalies" },
 ];
 
-const Shell = styled.div`
-  padding: 128px 6vw 80px;
-  max-width: 1320px;
-  margin: 0 auto;
-`;
-
-const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-bottom: 36px;
-`;
-
-const Heading = styled.div`
-  h1 {
-    font-size: clamp(28px, 4vw, 42px);
-    font-weight: 800;
-    color: ${({ theme }) => theme.colors.ivory};
-  }
-  p {
-    margin-top: 8px;
-    font-size: 14px;
-    color: ${({ theme }) => theme.colors.slate};
-    max-width: 440px;
-  }
-`;
-
 const Controls = styled.div`
   display: flex;
+  margin-bottom: 28px;
   gap: 10px;
   flex-wrap: wrap;
   align-items: center;
@@ -107,22 +79,19 @@ export const TeamGrid = () => {
   const [filter, setFilter] = useState<Position | "All">("All");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Player | null>(null);
+  const { players, loading, error } = usePlayers();
+  const hasPositions = players.some((p) => p.position);
 
   const visible = useMemo(() => {
     return players.filter((p) => {
       const matchesFilter = filter === "All" || p.position === filter;
       const matchesQuery = fullName(p).toLowerCase().includes(query.trim().toLowerCase());
       return matchesFilter && matchesQuery;
-    });
-  }, [filter, query]);
+    }).sort((a, b) => fullName(a).localeCompare(fullName(b)));
+  }, [players, filter, query]);
 
   return (
-    <Shell>
-      <Header>
-        <Heading>
-          <h1>Team Builder</h1>
-          <p>Browse the full squad FIFA-card style — filter by position, search by name, tap a card for the full breakdown.</p>
-        </Heading>
+    <>
         <Controls>
           <SearchInput
             placeholder="Search player…"
@@ -130,15 +99,16 @@ export const TeamGrid = () => {
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search players"
           />
-          <FilterRow role="tablist" aria-label="Filter by position">
-            {filters.map((f) => (
-              <FilterChip key={f.id} $active={filter === f.id} onClick={() => setFilter(f.id)}>
-                {f.label}
-              </FilterChip>
-            ))}
-          </FilterRow>
+          {hasPositions && (
+            <FilterRow role="tablist" aria-label="Filter by position">
+              {filters.map((f) => (
+                <FilterChip key={f.id} $active={filter === f.id} onClick={() => setFilter(f.id)}>
+                  {f.label}
+                </FilterChip>
+              ))}
+            </FilterRow>
+          )}
         </Controls>
-      </Header>
 
       {visible.length > 0 ? (
         <Grid>
@@ -147,10 +117,12 @@ export const TeamGrid = () => {
           ))}
         </Grid>
       ) : (
-        <EmptyState>No players match “{query}”.</EmptyState>
+        <EmptyState>
+          {loading ? "Loading players..." : error && !players.length ? `Could not load players: ${error}` : `No players match “${query}”.`}
+        </EmptyState>
       )}
 
       <PlayerModal player={selected} onClose={() => setSelected(null)} />
-    </Shell>
+    </>
   );
 };

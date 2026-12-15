@@ -9,6 +9,9 @@ API_URL = "https://www.imleagues.com/Services/AjaxRequestHandler.ashx"
 
 TEAM_ID = "zzz1541860272350691328"
 
+# People on the IMLeagues roster who shouldn't show on the site
+EXCLUDED_PLAYERS = {"Dilakhshan Ketheesparan", "Coach Kallol", "Charles Alek", "Ron Crozier"}
+
 def fetch_player_stats_html(team_id, session):
     #fetch team data api
     """Call the IMLeagues API with a logged-in session and return the HTML string inside 'data'."""
@@ -59,7 +62,8 @@ def parse_player_stats(html):
         cells = row.find_all("td")
         link = cells[0].find("a")
 
-        player = {"Player": cells[0].get_text(strip=True)}
+        # IMLeagues cuts long names off with a partial tag, e.g. "Conor (TC"
+        player = {"Player": cells[0].get_text(strip=True).split("(")[0].strip()}
 
         # Each player link has a unique ID, handy for matching across weeks
         match = re.search(r"player=([0-9a-f]+)", link["href"]) if link else None
@@ -68,7 +72,14 @@ def parse_player_stats(html):
         for name, cell in zip(columns[1:], cells[1:]):
             player[name] = int(cell.get_text(strip=True))
 
-        players.append(player)
+        # IMLeagues' points column doesn't add up, so work it out ourselves
+        player["P TOT"] = player["G TOT"] + player["A TOT"]
+        # Shutouts and MVPs are never updated on IMLeagues
+        player.pop("SO TOT", None)
+        player.pop("MVP", None)
+
+        if player["Player"] not in EXCLUDED_PLAYERS:
+            players.append(player)
 
     return players
   

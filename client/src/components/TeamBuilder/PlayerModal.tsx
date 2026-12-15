@@ -4,6 +4,7 @@ import styled from "styled-components";
 import type { Player } from "../../data/types";
 import { fullName, getOverall } from "../../data/types";
 import { PlayerPortrait } from "../PlayerCard/PlayerPortrait";
+import { SeasonTotals } from "../PlayerCard/SeasonTotals";
 import { StatBar } from "../PlayerCard/StatBar";
 
 interface PlayerModalProps {
@@ -152,26 +153,33 @@ export const PlayerModal = ({ player, onClose }: PlayerModalProps) => {
               <HeaderText>
                 <Name>{fullName(player)}</Name>
                 <Meta>
-                  #{player.number} · {player.position} · {player.campus}
+                  {[player.number !== undefined && `#${player.number}`, player.position, player.campus]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </Meta>
               </HeaderText>
             </Header>
             <Badges>
-              <Badge>Overall {getOverall(player)}</Badge>
-              <Badge>{player.year}</Badge>
-              <Badge>{player.hometown}</Badge>
-              <Badge>
-                {player.height} / {player.weightLb} lb
-              </Badge>
+              {getOverall(player) !== null && <Badge>Overall {getOverall(player)}</Badge>}
+              {player.year && <Badge>{player.year}</Badge>}
+              {player.hometown && <Badge>{player.hometown}</Badge>}
+              {player.height && <Badge>{player.height}</Badge>}
+              {player.weightLb && <Badge>{player.weightLb} lb</Badge>}
             </Badges>
-            <Bio>{player.bio}</Bio>
+            {player.bio && <Bio>{player.bio}</Bio>}
             <StatStack>
-              <StatBar label="Speed" value={player.stats.speed} />
-              <StatBar label="Shooting" value={player.stats.shooting} delay={0.03} />
-              <StatBar label="Passing" value={player.stats.passing} delay={0.06} />
-              <StatBar label="Defense" value={player.stats.defense} delay={0.09} />
-              <StatBar label="Physical" value={player.stats.physicality} delay={0.12} />
-              <StatBar label="Goaltending" value={player.stats.goaltending} delay={0.15} />
+              {player.stats ? (
+                <>
+                  <StatBar label="Speed" value={player.stats.speed} />
+                  <StatBar label="Shooting" value={player.stats.shooting} delay={0.03} />
+                  <StatBar label="Passing" value={player.stats.passing} delay={0.06} />
+                  <StatBar label="Defense" value={player.stats.defense} delay={0.09} />
+                  <StatBar label="Physical" value={player.stats.physicality} delay={0.12} />
+                  <StatBar label="Goaltending" value={player.stats.goaltending} delay={0.15} />
+                </>
+              ) : (
+                <SeasonTotals player={player} />
+              )}
             </StatStack>
           </Card>
         </Backdrop>
