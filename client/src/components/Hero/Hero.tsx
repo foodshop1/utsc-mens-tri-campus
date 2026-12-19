@@ -1,7 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import styled from 'styled-components';
-import { usePlayers } from '../../data/usePlayers';
 import teamPhoto from '../../assets/team.jpg';
 import type { ViewId } from '../../App.types';
 
@@ -296,9 +295,6 @@ export const Hero = ({ onNavigate }: HeroProps) => {
   const backdropY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
   const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '40%']);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
-  const { players } = usePlayers();
-  const marqueeItems = [...players, ...players];
 
   const scrollToExplore = () => exploreRef.current?.scrollIntoView({ behavior: 'smooth' });
 
