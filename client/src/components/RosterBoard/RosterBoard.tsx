@@ -6,8 +6,8 @@ import { RosterTable } from "./RosterTable";
 type Mode = "cards" | "table";
 
 const modes: Array<{ id: Mode; label: string }> = [
-  { id: "cards", label: "Cards" },
   { id: "table", label: "Table" },
+  { id: "cards", label: "Cards" },
 ];
 
 const Shell = styled.div`
@@ -51,7 +51,7 @@ const Option = styled.button<{ $active: boolean }>`
 `;
 
 export const RosterBoard = () => {
-  const [mode, setMode] = useState<Mode>("cards");
+  const [mode, setMode] = useState<Mode>("table");
 
   return (
     <Shell>
