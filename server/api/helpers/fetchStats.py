@@ -1,5 +1,6 @@
 import re
 import sys
+import os
 
 from bs4 import BeautifulSoup
 
@@ -11,6 +12,18 @@ TEAM_ID = "zzz1541860272350691328"
 
 # People on the IMLeagues roster who shouldn't show on the site
 EXCLUDED_PLAYERS = {"Dilakhshan Ketheesparan", "Coach Kallol", "Charles Alek", "Ron Crozier"}
+
+FALLBACK_CLIENT_VERSION = "228"
+
+def get_client_version(team_id, session):
+    """Read the current IMLeagues client build number from the team page."""
+    r = session.get(
+        f"https://www.imleagues.com/spa/team/{team_id}/home",
+        headers={"User-Agent": "Mozilla/5.0"},
+        timeout=15,
+    )
+    m = re.search(r'clientVersion\s*=\s*"(\d+)"', r.text)
+    return m.group(1) if m else FALLBACK_CLIENT_VERSION
 
 def fetch_player_stats_html(team_id, session):
     #fetch team data api
@@ -24,7 +37,7 @@ def fetch_player_stats_html(team_id, session):
 
     payload = {
         "teamId": team_id,
-        "clientVersion": "226",
+        "clientVersion": get_client_version(team_id, session),
         "isMobileDevice": False,
         "isSSO": False,
         "cachedKey": None,

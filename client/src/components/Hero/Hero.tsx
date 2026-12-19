@@ -2,8 +2,6 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import styled from 'styled-components';
 import { usePlayers } from '../../data/usePlayers';
-import { fullName } from '../../data/types';
-import { PlayerPortrait } from '../PlayerCard/PlayerPortrait';
 import teamPhoto from '../../assets/team.jpg';
 import type { ViewId } from '../../App.types';
 
@@ -163,36 +161,6 @@ const PrimaryCta = styled.button`
   }
 `;
 
-const MarqueeWrap = styled.div`
-  position: relative;
-  z-index: 2;
-  margin-top: 64px;
-  padding: 22px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
-`;
-
-const MarqueeTrack = styled(motion.div)`
-  display: flex;
-  gap: 36px;
-  width: max-content;
-`;
-
-const MarqueeItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-`;
-
-const MarqueeName = styled.span`
-  font-family: ${({ theme }) => theme.font.mono};
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: ${({ theme }) => theme.colors.slate};
-  white-space: nowrap;
-`;
 
 const ScrollCue = styled(motion.button)`
   position: absolute;
@@ -378,20 +346,6 @@ export const Hero = ({ onNavigate }: HeroProps) => {
             <PrimaryCta onClick={() => onNavigate('roster')}>Open Roster Board</PrimaryCta>
           </CtaRow>
         </Content>
-
-        <MarqueeWrap>
-          <MarqueeTrack animate={{ x: ['0%', '-50%'] }} transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}>
-            {marqueeItems.map((p, i) => (
-              <MarqueeItem key={`${p.id}-${i}`}>
-                <PlayerPortrait player={p} size={34} />
-                <MarqueeName>
-                  {p.number !== undefined && `#${p.number} `}
-                  {fullName(p)}
-                </MarqueeName>
-              </MarqueeItem>
-            ))}
-          </MarqueeTrack>
-        </MarqueeWrap>
 
         <ScrollCue
           onClick={scrollToExplore}
